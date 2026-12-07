@@ -443,6 +443,7 @@
     "sortBestSeller": "الأكثر مبيعاً",
     "sortOffers": "العروض",
     "filterProducts": "تصفية المنتجات",
+    "closeFilters": "إغلاق الفلاتر",
     "loading": "جاري تحميل المنتجات...",
     "noProducts": "لا توجد منتجات متاحة",
     "tryChangingFilters": "حاول تغيير خيارات الفلتر"
@@ -809,6 +810,7 @@
     "contactInfo": "معلومات الاتصال",
     "fullName": "الاسم الكامل",
     "phoneNumber": "رقم الهاتف",
+    "phone": "رقم الهاتف",
     "deliveryMethod": "طريقة الاستلام",
     "pickup": "استلام من الفرع",
     "delivery": "توصيل",

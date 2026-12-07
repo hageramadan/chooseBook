@@ -531,7 +531,8 @@ function buildFiltersQueryString(filters: ProductFilters): string {
 }
 
 export async function getAllProducts(
-  filters: ProductFilters = {}
+  filters: ProductFilters = {},
+  options: { signal?: AbortSignal; language?: string } = {},
 ): Promise<{ products: ProductData[]; pagination: ProductsListResponse['data']['pagination'] | null }> {
   try {
     if (!filters.page || filters.page < 1) {
@@ -543,8 +544,9 @@ export async function getAllProducts(
     
     const response = await fetch(url, {
       method: 'GET',
-      headers: getHeaders(false),
+      headers: getHeaders(false, options.language),
       cache: getCacheStrategy(),
+      signal: options.signal,
     });
 
     if (!response.ok) {
@@ -562,6 +564,7 @@ export async function getAllProducts(
       throw new Error(result.message || 'Failed to fetch products');
     }
   } catch (error) {
+    if (options.signal?.aborted) throw error;
     console.error('Error fetching all products:', error);
     return { products: [], pagination: null };
   }

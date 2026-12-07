@@ -337,10 +337,6 @@ export function BestProducts({ onLoad }: BestProductsProps) {
 
   // عرض رسالة خطأ -  استخدام الترجمة
   if (error && products.length === 0) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return (
       <section className="py-6 md:py-12 bg-white">
         <div className="container-custom">
@@ -360,10 +356,6 @@ export function BestProducts({ onLoad }: BestProductsProps) {
 
   //  عرض رسالة عدم وجود منتجات
   if (products.length === 0 && !isInitialLoading) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return null;
   }
 

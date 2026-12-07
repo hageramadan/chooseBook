@@ -484,10 +484,6 @@ export function Hero({ onLoad }: HeroProps) {
 
   // إذا لم توجد سلايدرات
   if (leftSlides.length === 0 && rightSlides.length === 0) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return <></>;
   }
 

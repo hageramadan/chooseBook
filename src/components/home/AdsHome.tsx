@@ -224,10 +224,6 @@ export function AdsHome({ onLoad }: AdsHomeProps) {
 
   // إذا لم يوجد إعلانات أو انتهى العرض
   if (activeAds.length === 0 || !currentAd || isExpired) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return null;
   }
 

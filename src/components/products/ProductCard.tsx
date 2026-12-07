@@ -294,7 +294,7 @@ export function ProductCard({
             </div>
           )}
 
-          <div className="relative w-full aspect-square">
+          <div className="relative w-full aspect-square overflow-hidden">
             {!imageLoaded && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
                 <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -305,7 +305,7 @@ export function ProductCard({
               alt={name}
               fill
               className="object-contain transition-transform duration-300 group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 308px"
               onLoad={() => setImageLoaded(true)}
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
@@ -391,8 +391,8 @@ export function ProductCard({
           <div className="flex items-center gap-2">
             {originalPrice && originalPrice > price ? (
               <>
-                <span className="text-lg font-bold relative text-primary" >
-                  {price.toLocaleString()} <span className="text-xs absolute top-1 me-1">
+                <span className="inline-flex items-baseline gap-1.5 text-lg font-bold text-primary" >
+                  {price.toLocaleString()} <span className="text-xs">
                     {currencyLoading ? '...' : currency || 'EGP'}
                   </span>
                 </span>
@@ -401,8 +401,8 @@ export function ProductCard({
                 </span>
               </>
             ) : (
-              <span className="text-lg font-bold relative text-primary" >
-                {price.toLocaleString()} <span className="text-xs absolute top-1 me-1">
+              <span className="inline-flex items-baseline gap-1.5 text-lg font-bold text-primary" >
+                {price.toLocaleString()} <span className="text-xs">
                   {currencyLoading ? '...' : currency || 'EGP'}
                 </span>
               </span>

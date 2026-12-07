@@ -23,6 +23,7 @@ import { IoCopyOutline } from "react-icons/io5";
 import { FaLocationDot } from "react-icons/fa6";
 import toast from "react-hot-toast";
 import { getHeaders } from "@/services/api";
+import { getOrderGuestToken, getOrderHeaders } from "@/services/guestOrders";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useCurrency } from "@/hooks/useCurrency";
 import { ProductReviewModal } from "@/components/products/ProductReviewModal";
@@ -139,7 +140,7 @@ const fetchOrderDetails = async (
   try {
     const response = await fetch(`${API_URL}/orders/${orderId}`, {
       method: "GET",
-      headers: getHeaders(),
+      headers: getOrderHeaders(orderId),
     });
 
     if (response.status === 401) {
@@ -152,7 +153,7 @@ const fetchOrderDetails = async (
 
     const data = await response.json();
 
-    if (data.result === true || data.data || data.data.order) {
+    if (response.ok && data.data?.order) {
       return transformOrderDetails(data.data.order, locale);
     }
     return null;
@@ -160,6 +161,7 @@ const fetchOrderDetails = async (
     console.error("❌ Error fetching order details:", error);
 
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
+      if (getOrderGuestToken(orderId)) return null;
       toast.error("جلسة غير صالحة، يرجى تسجيل الدخول مرة أخرى", {
         duration: 3000,
         position: "top-center",
@@ -510,6 +512,7 @@ export default function OrderDetailsPage() {
 
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isGuestOrder, setIsGuestOrder] = useState(false);
   const [orderNotes, setOrderNotes] = useState("");
   const [copied, setCopied] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -528,7 +531,8 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     const token = getToken();
-    if (!token) {
+    setIsGuestOrder(!token && !!getOrderGuestToken(orderId));
+    if (!token && !getOrderGuestToken(orderId)) {
       toast.error(t("orders.pleaseLogin"), {
         duration: 3000,
         position: "top-center",
@@ -748,10 +752,10 @@ export default function OrderDetailsPage() {
           </h2>
           <p className="text-gray-500 mb-4">{t("orders.orderNotFoundDesc")}</p>
           <Link
-            href="/account/orders"
+            href={isGuestOrder ? "/" : "/account/orders"}
             className="inline-block bg-main text-white px-6 py-2 rounded-[8px] hover:bg-main-dark transition"
           >
-            {t("orders.backToOrders")}
+            {t(isGuestOrder ? "checkout.backToHome" : "orders.backToOrders")}
           </Link>
         </div>
       </div>
@@ -810,17 +814,18 @@ export default function OrderDetailsPage() {
 
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-4 md:mb-5">
-            <Link href="/account" className="hover:text-primary transition">
-              {t("account.myAccount")}
+            <Link href={isGuestOrder ? "/" : "/account"} className="hover:text-primary transition">
+              {t(isGuestOrder ? "checkout.backToHome" : "account.myAccount")}
             </Link>
             <ChevronRight className="w-4 h-4" />
-            <Link
-              href="/account/orders"
-              className="hover:text-primary transition"
-            >
-              {t("orders.title")}
-            </Link>
-            <ChevronRight className="w-4 h-4" />
+            {!isGuestOrder && (
+              <>
+                <Link href="/account/orders" className="hover:text-primary transition">
+                  {t("orders.title")}
+                </Link>
+                <ChevronRight className="w-4 h-4" />
+              </>
+            )}
             <span className="text-primary font-medium">
               {t("orders.orderDetails")}
             </span>

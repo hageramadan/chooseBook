@@ -146,20 +146,12 @@ export function CategoriesSection({ onLoad }: CategoriesSectionProps) {
   }
 
   if (error) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return (
      <></>
     );
   }
 
   if (categories.length === 0) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return (
       <></>
     );

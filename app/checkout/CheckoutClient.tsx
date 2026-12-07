@@ -1,5 +1,7 @@
 "use client";
 
+import { rememberGuestOrder } from "@/services/guestOrders";
+
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -246,6 +248,7 @@ const transformCartItems = (cart: any, t: any): CartItem[] => {
 
 // نوع بيانات الطلب الناجح
 interface CompletedOrderResult {
+  orderId: string | number;
   orderNumber: string | number;
   itemsCount: number;
   total: number;
@@ -813,12 +816,14 @@ export default function CheckoutClient() {
         }
 
         const completedOrder: CompletedOrderResult = {
+          orderId: response.data.order.id,
           orderNumber: orderNumber || 'N/A',
           itemsCount: cartItems.length,
           total: response.data.order.total_amount,
         };
 
         setOrderResult(completedOrder);
+        rememberGuestOrder(completedOrder.orderId);
         setIsOrderCompleted(true);
         setShowSuccessPopup(true);
 
@@ -843,8 +848,10 @@ export default function CheckoutClient() {
 
   const handleGoToOrders = useCallback(() => {
     setShowSuccessPopup(false);
-    router.push("/account/orders");
-  }, [router]);
+    router.push(isGuest && orderResult?.orderId
+      ? `/account/orders/${encodeURIComponent(orderResult.orderId)}`
+      : "/account/orders");
+  }, [router, isGuest, orderResult]);
 
   const handleGoToHome = useCallback(() => {
     setShowSuccessPopup(false);
@@ -1370,21 +1377,19 @@ function SuccessPopup({
          
         </div>
 
-        <div className={`grid ${isGuest ? 'grid-cols-1' : 'grid-cols-2'} gap-2 md:gap-5 mx-auto px-4 md:px-5 mb-5`}>
+        <div className="grid grid-cols-2 gap-2 md:gap-5 mx-auto px-4 md:px-5 mb-5">
           <button
             onClick={onGoToHome}
             className="w-full bg-black text-white py-2 md:py-3 rounded-xl font-medium hover:bg-gray-800 transition"
           >
             {t('checkout.backToHome')}
           </button>
-          {!isGuest && (
-            <button
-              onClick={onGoToOrders}
-              className="w-full bg-main text-white py-2 rounded-xl font-medium hover:bg-main-dark transition"
-            >
-              {t('checkout.myOrders')}
-            </button>
-          )}
+          <button
+            onClick={onGoToOrders}
+            className="w-full bg-main text-white py-2 rounded-xl font-medium hover:bg-main-dark transition"
+          >
+            {t(isGuest ? 'orders.orderDetails' : 'checkout.myOrders')}
+          </button>
         </div>
       </div>
     </div>

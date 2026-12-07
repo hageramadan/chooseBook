@@ -4,14 +4,13 @@
 import {
   useReducer,
   useEffect,
-  useMemo,
   useCallback,
   useState,
   memo,
   type ChangeEvent,
   useRef,
 } from 'react';
-import { getCategories, getColors, getSizes, getBrands } from '@/services/api';
+import { useProductFilterOptions, type FilterOptionsState } from "@/hooks/useProductFilterOptions";
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -63,6 +62,8 @@ export interface ProductFiltersProps {
   onFilterChange: (filters: AppliedFilters) => void;
   isMobile?: boolean;
   onClose?: () => void;
+  options?: FilterOptionsState;
+  initialFilters?: AppliedFilters;
 }
 
 interface FilterSectionProps {
@@ -181,51 +182,6 @@ function filtersReducer(state: FiltersSelectionState, action: FiltersAction): Fi
 // ============================================================================
 // Data-loading hook
 // ============================================================================
-
-interface FilterOptionsState {
-  categories: CategoryOption[];
-  colors: ColorOption[];
-  sizes: SizeOption[];
-  brands: BrandOption[];
-}
-
-const EMPTY_FILTER_OPTIONS: FilterOptionsState = {
-  categories: [],
-  colors: [],
-  sizes: [],
-  brands: [],
-};
-
-function useFilterOptions(): FilterOptionsState {
-  const [options, setOptions] = useState<FilterOptionsState>(EMPTY_FILTER_OPTIONS);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    (async () => {
-      try {
-        const [categories, colors, sizes, brands] = await Promise.all([
-          getCategories(),
-          getColors(),
-          getSizes(),
-          getBrands(),
-        ]);
-
-        if (isMounted) {
-          setOptions({ categories, colors, sizes, brands });
-        }
-      } catch (error) {
-        console.error('Error loading filters data:', error);
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return options;
-}
 
 // ============================================================================
 // Components for "Show More" functionality
@@ -375,7 +331,6 @@ function CheckboxFilterListInner<T, K extends string | number>({
   getLabel,
   onToggle,
   loadingMessage,
-  maxHeightClassName = 'max-h-64',
   getBadgeColor,
   initialDisplayCount = 4,
   showMoreText = 'عرض المزيد',
@@ -497,24 +452,30 @@ const ColorSwatchList = memo(function ColorSwatchList({
 // Main component
 // ============================================================================
 
-export default function ProductFilters({ onFilterChange, isMobile = false, onClose }: ProductFiltersProps) {
-  const { t } = useTranslation();
+export default function ProductFilters({ onFilterChange, isMobile = false, onClose, options, initialFilters }: ProductFiltersProps) {
+  const { t, isClient } = useTranslation();
   const { language } = useLanguage();
   const { currency, isLoading: currencyLoading } = useCurrency(); // ✅ استخدام العملة
-  const [isClient, setIsClient] = useState(false);
   const onFilterChangeRef = useRef(onFilterChange);
   const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     onFilterChangeRef.current = onFilterChange;
   }, [onFilterChange]);
 
-  const [state, dispatch] = useReducer(filtersReducer, initialFiltersState);
-  const { categories, colors, sizes, brands } = useFilterOptions();
+  const [state, dispatch] = useReducer(filtersReducer, initialFilters, (filters) => ({
+    ...initialFiltersState,
+    selectedCategories: filters?.categoryIds || [],
+    selectedColors: filters?.colors || [],
+    selectedAttributeIds: filters?.attribute_values || [],
+    selectedBrands: filters?.brands || [],
+    tempPriceRange: [filters?.minPrice ?? DEFAULT_PRICE_RANGE[0], filters?.maxPrice ?? DEFAULT_PRICE_RANGE[1]] as PriceRange,
+    appliedPriceRange: filters?.minPrice !== undefined || filters?.maxPrice !== undefined
+      ? [filters.minPrice ?? MIN_PRICE, filters.maxPrice ?? MAX_PRICE] as PriceRange
+      : undefined,
+  }));
+  const loadedOptions = useProductFilterOptions(!options, language);
+  const { categories, colors, sizes, brands } = options || loadedOptions;
 
   const [tempMinPrice, tempMaxPrice] = state.tempPriceRange;
 
@@ -525,6 +486,7 @@ export default function ProductFilters({ onFilterChange, isMobile = false, onClo
 
   // ✅ استخدام العملة من الـ Hook بدلاً من الترجمة
   const currencySymbol = currencyLoading ? '...' : (currency || 'EGP');
+  const { selectedCategories, selectedColors, selectedAttributeIds, selectedBrands, appliedPriceRange } = state;
 
   //  للديسكتوب: تطبيق الفلاتر فوراً عند التغيير (ما عدا السعر)
   useEffect(() => {
@@ -534,15 +496,22 @@ export default function ProductFilters({ onFilterChange, isMobile = false, onClo
     }
 
     if (!isMobile && onFilterChangeRef.current) {
-      const filters = buildAppliedFilters(state);
+      const filters = buildAppliedFilters({
+        ...initialFiltersState,
+        selectedCategories,
+        selectedColors,
+        selectedAttributeIds,
+        selectedBrands,
+        appliedPriceRange,
+      });
       onFilterChangeRef.current(filters);
     }
   }, [
-    state.selectedCategories,
-    state.selectedColors,
-    state.selectedAttributeIds,
-    state.selectedBrands,
-    state.appliedPriceRange,
+    selectedCategories,
+    selectedColors,
+    selectedAttributeIds,
+    selectedBrands,
+    appliedPriceRange,
     isMobile,
   ]);
 

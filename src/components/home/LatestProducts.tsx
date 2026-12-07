@@ -256,19 +256,11 @@ export function LatestProducts({ onLoad }: LatestProductsProps) {
 
   //  عرض رسالة خطأ مترجمة
   if (error && products.length === 0) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return <></>;
   }
 
   //  عرض رسالة عدم وجود منتجات
   if (products.length === 0 && !isInitialLoading) {
-    if (!isDataLoaded && onLoad) {
-      setIsDataLoaded(true);
-      onLoad();
-    }
     return null;
   }
 

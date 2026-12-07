@@ -662,8 +662,8 @@ const getMaxQuantity = (): number => {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-10">
         {/* ===== Images Section ===== */}
-        <div className="space-y-1.5 col-span-2">
-          <div className="relative h-[200px] md:h-[400px] lg:h-[500px] bg-[#00000033] rounded-[8px] overflow-hidden">
+        <div className="space-y-1.5 lg:col-span-2">
+          <div className="relative h-[320px] md:h-[400px] lg:h-[500px] bg-white rounded-[8px] overflow-hidden">
             {/*  إذا كان الفيديو ظاهر، اعرض الفيديو */}
             {showVideo && embedVideoUrl ? (
               <>
@@ -685,21 +685,14 @@ const getMaxQuantity = (): number => {
               </>
             ) : (
               <>
-                <div
-                  className="absolute inset-0 w-full h-full"
-                  style={{
-                    backgroundImage: `url(${cleanImageUrl(mainImage)})`,
-                    backgroundPosition: "center",
-                    backgroundSize: "cover",
-                    backgroundRepeat: "no-repeat",
-                  }}
-                />
-                
-                <div 
-                  className="absolute inset-0 w-full h-full z-10"
-                  style={{
-                    background: "linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.1) 100%)",
-                  }}
+                <Image
+                  src={cleanImageUrl(mainImage)}
+                  alt={product.name}
+                  fill
+                  priority
+                  quality={90}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-contain"
                 />
 
                 {discountPercentage > 0 && (
@@ -740,7 +733,7 @@ const getMaxQuantity = (): number => {
                   key={index}
                   onClick={() => setSelectedImage(index)}
                   className={`
-                    relative aspect-[4/3] max-h-[80px] bg-gray-100 rounded-[8px] overflow-hidden
+                    relative w-20 shrink-0 aspect-[4/3] max-h-[80px] bg-gray-100 rounded-[8px] overflow-hidden
                     border-2 transition-all duration-200
                     ${selectedImage === index ? "border-primary" : "border-transparent hover:border-gray-300"}
                   `}
@@ -748,10 +741,9 @@ const getMaxQuantity = (): number => {
                   <Image
                     src={cleanImageUrl(image)}
                     alt={`${product.name} - ${t("product.image")} ${index + 1}`}
-                    width={2000}
-                    height={2000}
-                    className="object-cover"
-                    sizes="(max-width: 768px) 30vw, 15vw"
+                    fill
+                    className="object-contain"
+                    sizes="80px"
                   />
                 </button>
               ))}
